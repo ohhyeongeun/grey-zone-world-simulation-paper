@@ -1,0 +1,184 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{natbib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\title{Grey-Zone Statecraft as a Multi-Scale Hierarchical World Simulation:\\
+Coupled Elections, Corporate Capture, and Information Warfare}
+
+\author{
+  Hyeon-Geun Oh\\
+  Department of Cadastral Science, Cheongju University\\
+  Cheongju, Republic of Korea\\
+  ORCID: \href{https://orcid.org/0009-0007-6327-2520}{0009-0007-6327-2520}
+}
+
+\date{Working Paper v0.1.0 --- December 19, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Contemporary grey-zone statecraft operates below the threshold of overt armed conflict by simultaneously exploiting electoral vulnerabilities, corporate regulatory capture, and digitally amplified disinformation cascades. We present a multi-scale hierarchical world simulation framework that couples regional administrative units, electoral legitimacy, corporate capture intensity, and information-warfare shock dynamics, extending the author's prototype simulation architecture (\texttt{grey-zone-earth-2027}). First, we formalize core discrete tick-based state-transition invariants—including normalized state bounds, strict budget and power-share conservation, monotonic fragility under coupled shocks, absorbing tipping-point stability, and deterministic tie-breaking in dilemma resolution—in pure core Lean~4 with zero \texttt{Mathlib} dependency and zero \texttt{sorry} or \texttt{axiom} declarations. Second, we implement a deterministic 12-region Python agent-based simulation suite and evaluate counterfactual policy interventions across a two-dimensional shock sweep ($s \times c \in [0.01, 0.22]^2$) and five institutional damping regimes ($\delta \in \{0.04, 0.06, 0.085, 0.11, 0.14\}$). At baseline damping ($\delta = 0.085$, $T = 60$ ticks), only 7.02\% of the shock parameter space remains above the regime-collapse threshold ($L_T \ge 0.35$). Under a severe coupled grey-zone scenario ($s = 0.135$, $c = 0.120$, $\delta = 0.085$), every isolated policy intervention—provenance auditing, campaign/capture caps, or rapid fact-check damping—fails to prevent collapse ($L_T = 0.00$), whereas combining all three induces a super-additive stabilization raising surviving legitimacy to $L_T = 0.7955$ and expanding overall parameter-space survival to 69.83\%.
+\end{abstract}
+
+\noindent\textbf{Keywords:} agent-based modeling, grey-zone statecraft, corporate capture, information warfare, electoral legitimacy, tipping points, formal verification, Lean~4.
+
+\section{Introduction}
+Evaluating the resilience of democratic and administrative institutions under sustained non-kinetic pressure requires analytical frameworks that capture feedback across scales. Classical agent-based models demonstrate how local interaction rules generate abrupt macro-level phase transitions and tipping points \citep{schelling1971dynamic,epstein1996growing,axelrod1997dissemination}. In political economy, concentrated economic actors systematically overcome collective-action barriers \citep{olson1965logic} to capture regulatory machinery \citep{stigler1971theory}, distorting distributive outcomes and eroding inclusive institutional equilibria \citep{acemoglu2006economic,acemoglu2012why}. Simultaneously, empirical studies of modern information ecosystems show that false or manipulative narratives propagate faster and deeper than accurate reporting \citep{vosoughi2018spread}, reinforce asymmetric propaganda feedback loops \citep{benkler2018network}, and exert measurable pressure on trust and affective polarization across democracies \citep{lorenzspreen2023systematic}.
+
+Despite mature literatures in each domain, computational world simulations that couple electoral legitimacy, corporate capture, and information-warfare shocks rarely pair empirical agent-based modeling (ABM) with machine-checkable guarantees of internal consistency. Following calls for heightened transparency and rigor in computational social simulation \citep{squazzoni2014social,squazzoni2020computational}, this working paper makes three contributions:
+\begin{enumerate}
+  \item \textbf{Multi-Scale Architecture:} We formalize a conceptual abstraction of the author's private prototype simulation engine (\texttt{grey-zone-earth-2027}), separating discrete tick orchestration (\texttt{tick\_orchestrator}) from deterministic dilemma resolution (\texttt{dilemma\_resolver}) across coupled regional administrations.
+  \item \textbf{Formal Verification in Core Lean~4:} Drawing on state-transition specification principles \citep{lamport1994temporal} and the Lean~4 theorem prover \citep{demoura2021lean4}, we express state-space boundedness, resource conservation, monotonicity, absorbing tipping-point fragility, and deterministic tie-breaking in pure core Lean~4 (\texttt{Formalization/GreyZoneInvariants.lean}).
+  \item \textbf{Counterfactual ABM Policy Sweep:} Using a deterministic Python ABM (\texttt{simulations/verify\_model.py}), we quantify tipping-point boundaries and demonstrate why isolated policy defenses fail under severe coupled grey-zone pressure while a layered defense package restores institutional stability.
+\end{enumerate}
+
+\section{Background and Related Literature}
+Our framework bridges four complementary research traditions.
+
+\paragraph{Agent-Based Social Simulation.}
+\citet{schelling1971dynamic} established that mild micro-level thresholds can trigger stark macro-level segregation and tipping dynamics. \citet{epstein1996growing} generalized generative social science through coupled artificial societies, while \citet{axelrod1997dissemination} demonstrated how local convergence can coexist with global cultural polarization. \citet{squazzoni2014social} synthesized the methodological bridge connecting micro, meso, and macro scales in computational sociology, and \citet{squazzoni2020computational} emphasized transparency, reproducibility, and clear model purpose when simulations inform high-stakes policy debates.
+
+\paragraph{Political Economy and Corporate Capture.}
+\citet{olson1965logic} explained why small, concentrated interest groups routinely outperform diffuse majorities in collective lobbying. \citet{stigler1971theory} formalized economic regulation as a market in which incumbent firms demand favorable rules to secure rents and restrict entry. \citet{acemoglu2006economic} and \citet{acemoglu2012why} showed how the feedback between de facto economic power and de jure political institutions separates inclusive, self-correcting regimes from extractive, fragile ones.
+
+\paragraph{Information Warfare and Digital Media.}
+Analyzing millions of cascades, \citet{vosoughi2018spread} found that falsehoods diffused significantly farther, faster, and more broadly than true news, driven largely by human novelty-seeking behavior. \citet{benkler2018network} documented structural asymmetries in network propaganda ecosystems that insulate partisan audiences from corrective journalism. In a global systematic review, \citet{lorenzspreen2023systematic} linked digital media dynamics to polarization, populism, and eroding institutional trust, underscoring the need for systemic governance interventions.
+
+\paragraph{Formal Verification of State-Transition Systems.}
+\citet{lamport1994temporal} introduced the Temporal Logic of Actions (TLA) to specify safety and liveness invariants for discrete state-transition systems. \citet{demoura2021lean4} developed Lean~4 as an extensible interactive theorem prover and pure functional language suited for executable verification without heavy external runtime requirements.
+
+\section{Multi-Scale Hierarchical Model and Lean~4 Formalization}
+Extending the modular design of the author's prototype \texttt{grey-zone-earth-2027}—which separates discrete world advancement (\texttt{tick\_orchestrator}), regional administration and election modules (\texttt{province\_engine}, \texttt{admin\_election\_engine}), corporate actor dynamics (\texttt{corporate\_engine}), and dilemma resolution (\texttt{dilemma\_resolver})—we model each polity tick using exact basis-point integer arithmetic ($[0, 10000]$ representing $[0, 1]$) in \texttt{Formalization/GreyZoneInvariants.lean}.
+
+\begin{definition}[World State and Tick Parameters]
+A world state $s = (t, L, C, P, B, K)$ tracks discrete tick $t \in \mathbb{N}$, electoral legitimacy $L$, corporate capture $C$, affective polarization $P$, public treasury pool $B$, and corporate-controlled pool $K$. The well-formedness predicate $\mathsf{InBounds}(s)$ asserts $L, C, P \le 10000$. Each tick receives parameters $p = (s_{\mathrm{info}}, \delta, f_{\mathrm{cap}}) \in \mathbb{N}^3$ denoting information-warfare shock intensity, institutional damping, and requested capture transfer per tick.
+\end{definition}
+
+For one transition $\mathsf{step}(p, s)$, the transfer operator extracts $\Delta = \min(f_{\mathrm{cap}}, B)$ from treasury $B$ into corporate pool $K$, and computes coupled pressure $\pi = s_{\mathrm{info}} + C - \delta$. State updates are clamped to $[0, 10000]$:
+\begin{align}
+  L' &= \mathsf{clamp}_{[0, 10000]}(L - \pi), \\
+  P' &= \mathsf{clamp}_{[0, 10000]}(P + \pi), \\
+  C' &= \mathsf{clamp}_{[0, 10000]}(C + f_{\mathrm{cap}}).
+\end{align}
+
+Our pure core Lean~4 module (zero \texttt{Mathlib} imports, zero \texttt{sorry}, zero \texttt{axiom}) formalizes the following core invariants:
+\begin{itemize}
+  \item \textbf{Bounds Preservation (\texttt{step\_preserves\_inBounds}, \texttt{runTicks\_preserves\_inBounds}):} By induction on $n$, if $\mathsf{InBounds}(s_0)$ then $\mathsf{InBounds}(\mathsf{runTicks}(p, n, s_0))$.
+  \item \textbf{Pool Conservation (\texttt{step\_conserves\_totalPool}, \texttt{runTicks\_conserves\_totalPool}):} Total budget/power-share $B + K$ is strictly invariant across arbitrary tick horizons.
+  \item \textbf{Monotonicity (\texttt{step\_monotone\_in\_infoShock}, \texttt{step\_monotone\_in\_damping}):} Higher information-warfare shocks weakly decrease legitimacy and raise polarization; stronger institutional damping weakly preserves legitimacy and lowers polarization.
+  \item \textbf{Absorbing Fragility (\texttt{fragility\_absorbing}):} Defining $\mathsf{isFragile}(\theta_L, s) \iff L \le \theta_L$, once a polity enters the fragile regime and coupled pressure satisfies $\delta \le s_{\mathrm{info}} + C$, the polity remains fragile on the subsequent tick.
+  \item \textbf{Deterministic Composition and Tie-Breaking (\texttt{runTicks\_compose}, \texttt{chooseBest\_idempotent}, \texttt{chooseBest\_tie\_breaks\_low\_id}):} Multi-tick execution obeys $\mathsf{runTicks}(p, m+n, s) = \mathsf{runTicks}(p, n, \mathsf{runTicks}(p, m, s))$, and the dilemma resolver breaks equal-score ties deterministically toward the lowest option identifier.
+\end{itemize}
+
+\noindent\textit{Verification Note:} The Lean~4 compiler (\texttt{lean}/\texttt{elan}) was not installed in the sandbox environment used to draft this working paper; consequently, \texttt{Formalization/GreyZoneInvariants.lean} is provided as uncompiled pure core Lean~4 source pending local toolchain verification (see \texttt{submission/PREPRINT\_CHECKLIST.md}).
+
+\section{Agent-Based Simulation and Counterfactual Experiments}
+To study coupled multi-region dynamics, nonlinear feedback, and spillover, we implement a deterministic 12-region ABM (\texttt{simulations/verify\_model.py}) arranged on a ring lattice with nearest-neighbor spillover ($\lambda = 0.12$) over $T = 60$ ticks (fixed seed \texttt{20261219}). Unlike the simplified linear integer core used for Lean~4 proofs, the Python ABM incorporates a nonlinear interaction term ($0.14 P_{r,t} C_{r,t}$) and an accelerated erosion term when regional legitimacy dips below $0.50$.
+
+We compare five policy regimes:
+\begin{enumerate}
+  \item \textbf{Baseline:} No intervention.
+  \item \textbf{Transparency / Provenance Audit:} Reduces effective information-warfare shock intensity by 35\% ($\text{mult} = 0.65$).
+  \item \textbf{Campaign / Capture Cap:} Reduces capture extraction rate by 45\% ($\text{mult} = 0.55$) and enforces a ceiling $C_{r,t} \le 0.45$.
+  \item \textbf{Rapid Fact-Check Damping:} Adds an institutional damping bonus $\Delta\delta = +0.055$.
+  \item \textbf{Combined Defense Package:} Activates all three interventions simultaneously.
+\end{enumerate}
+
+\subsection{Tipping-Point Phase Diagram and Counterfactual Results}
+Sweeping $(s, c) \in [0.01, 0.22]^2$ across a $22 \times 22$ grid ($484$ runs per policy per damping level), we define regime collapse as mean final legitimacy $L_T < 0.35$. Figure~\ref{fig:phase} illustrates the dramatic outward shift of the collapse boundary when moving from baseline to the combined defense package at $\delta = 0.085$.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../simulations/figures/fig1_tipping_phase_diagram.png}
+  \caption{Regime-collapse phase diagram showing mean final legitimacy $L_T$ over information-warfare shock intensity $s$ and corporate capture rate $c$ ($\delta = 0.085$, $T = 60$ ticks). Dashed contours mark the collapse threshold $L_T = 0.35$.}
+  \label{fig:phase}
+\end{figure}
+
+Table~\ref{tab:scenario} summarizes outcomes for a severe coupled grey-zone scenario ($s = 0.135$, $c = 0.120$, $\delta = 0.085$), plotted over time in Figure~\ref{fig:traj}. Crucially, every single isolated policy fails to prevent full legitimacy collapse ($L_T = 0.00$), even when capture itself is capped at $0.45$. Only the combined defense package reverses the erosion loop, maintaining high legitimacy ($L_T = 0.7955$) and low polarization ($P_T = 0.2172$).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Counterfactual outcomes under severe coupled shock ($s = 0.135$, $c = 0.120$, $\delta = 0.085$, $T = 60$ ticks).}
+  \label{tab:scenario}
+  \begin{tabular}{lcccc}
+    \toprule
+    Policy Regime & $L_T$ & $P_T$ & $C_T$ & Collapsed? \\
+    \midrule
+    Baseline & 0.0000 & 1.0000 & 1.0000 & Yes \\
+    Transparency / Provenance Audit & 0.0000 & 1.0000 & 1.0000 & Yes \\
+    Campaign / Capture Cap & 0.0000 & 1.0000 & 0.4500 & Yes \\
+    Rapid Fact-Check Damping & 0.0000 & 1.0000 & 1.0000 & Yes \\
+    Combined Defense Package & 0.7955 & 0.2172 & 0.2553 & No \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../simulations/figures/fig2_counterfactual_trajectories.png}
+  \caption{Regional-mean trajectories of electoral legitimacy $L_t$, polarization $P_t$, and corporate capture $C_t$ under five counterfactual policy regimes ($s = 0.135$, $c = 0.120$, $\delta = 0.085$).}
+  \label{fig:traj}
+\end{figure}
+
+\subsection{Robustness Across Institutional Damping Levels}
+Table~\ref{tab:robust} and Figure~\ref{fig:robust} report the fraction of the $22 \times 22$ parameter space surviving above $L_T \ge 0.35$ across five base damping levels $\delta \in \{0.04, 0.06, 0.085, 0.11, 0.14\}$. At $\delta = 0.085$, survival increases from 7.02\% (baseline) to 10.74\% (transparency audit), 13.22\% (capture cap), 23.76\% (rapid fact-check), and 69.83\% (combined defense)—a nearly tenfold expansion over baseline and far exceeding the sum of individual gains. At $\delta = 0.14$, combined defense preserves stability across 97.11\% of the tested shock space.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Surviving regime share ($L_T \ge 0.35$) across institutional damping levels $\delta$.}
+  \label{tab:robust}
+  \begin{tabular}{lccccc}
+    \toprule
+    Policy Regime & $\delta=0.04$ & $\delta=0.06$ & $\delta=0.085$ & $\delta=0.11$ & $\delta=0.14$ \\
+    \midrule
+    Baseline & 0.62\% & 2.48\% & 7.02\% & 13.22\% & 23.76\% \\
+    Transparency Audit & 1.03\% & 4.13\% & 10.74\% & 21.07\% & 36.98\% \\
+    Campaign / Capture Cap & 1.24\% & 4.96\% & 13.22\% & 27.69\% & 45.45\% \\
+    Rapid Fact-Check & 9.09\% & 14.88\% & 23.76\% & 34.30\% & 49.38\% \\
+    Combined Defense & 28.93\% & 47.93\% & 69.83\% & 85.33\% & 97.11\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{../simulations/figures/fig3_intervention_robustness.png}
+  \caption{Surviving regime share ($L_T \ge 0.35$, \%) across base institutional damping levels $\delta$ for each counterfactual policy.}
+  \label{fig:robust}
+\end{figure}
+
+\section{Discussion and Limitations}
+The super-additive synergy of the combined defense package reflects the coupled nature of grey-zone statecraft: dampening disinformation alone leaves corporate capture free to erode legitimacy, while capping capture alone leaves information-warfare shocks capable of driving polarization past the tipping point. Policy portfolios must therefore address information provenance, financial capture, and institutional response speed simultaneously.
+
+Key limitations of this working paper include: (i) stylized, uncalibrated parameters intended for theoretical exploration rather than empirical forecasting of a specific country \citep{squazzoni2020computational}; (ii) symmetric ring-lattice spatial coupling rather than heterogeneous empirical trade or media networks; and (iii) pending machine-checking of the Lean~4 formalization file once a local Lean~4 toolchain is executed.
+
+\section*{AI-Assistance Disclosure}
+This working paper, simulation suite, LaTeX manuscript, and Lean~4 formalization draft were prepared with generative AI assistance for literature metadata verification, mathematical structuring, Python implementation, figure generation, and drafting. The author retains full responsibility for the conceptual design, interpretation of findings, verification of citations, and final scholarly content.
+
+\section*{License}
+Code, simulations, and Lean~4 formalization files are released under the MIT License. Paper text, documentation, and figures are released under the Creative Commons Attribution 4.0 International License (CC-BY-4.0).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

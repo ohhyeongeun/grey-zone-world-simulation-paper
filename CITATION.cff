@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "Grey-Zone Statecraft as a Multi-Scale Hierarchical World Simulation: Coupled Elections, Corporate Capture, and Information Warfare"
+message: "If you use this working paper, simulation suite, or Lean 4 formalization, please cite it as below."
+type: software
+authors:
+  - family-names: "Oh"
+    given-names: "Hyeon-Geun"
+    name-suffix: ""
+    affiliation: "Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea"
+    orcid: "https://orcid.org/0009-0007-6327-2520"
+version: "0.1.0"
+date-released: "2026-12-19"
+license: CC-BY-4.0
+repository-code: "https://github.com/ohhyeongeun/grey-zone-world-simulation-paper"
+keywords:
+  - "agent-based modeling"
+  - "grey-zone statecraft"
+  - "corporate capture"
+  - "information warfare"
+  - "electoral legitimacy"
+  - "tipping points"
+  - "formal verification"
+  - "Lean 4"
+abstract: >-
+  Working paper presenting a multi-scale hierarchical world simulation model of
+  grey-zone statecraft that couples regional administrations, electoral
+  legitimacy, corporate capture intensity, and information-warfare shocks.
+  Combines a pure core Lean 4 formalization of discrete tick-based
+  state-transition invariants with a deterministic Python agent-based
+  simulation suite evaluating counterfactual policy interventions.

@@ -1,0 +1,131 @@
+{
+  "collapse_threshold": 0.35,
+  "base_damping": 0.085,
+  "ticks": 60,
+  "regions": 12,
+  "baseline_survival_fraction": 0.0702,
+  "combined_survival_fraction": 0.6983,
+  "scenario_params": {
+    "info_shock": 0.135,
+    "capture_rate": 0.12,
+    "damping": 0.085,
+    "spillover": 0.12,
+    "regions": 12,
+    "ticks": 60,
+    "seed": 20261219
+  },
+  "scenario_outcomes": {
+    "baseline": {
+      "final_legitimacy": 0.0,
+      "final_polarization": 1.0,
+      "final_capture": 1.0,
+      "collapsed": true
+    },
+    "transparency_audit": {
+      "final_legitimacy": 0.0,
+      "final_polarization": 1.0,
+      "final_capture": 1.0,
+      "collapsed": true
+    },
+    "capture_cap": {
+      "final_legitimacy": 0.0,
+      "final_polarization": 1.0,
+      "final_capture": 0.45,
+      "collapsed": true
+    },
+    "rapid_factcheck": {
+      "final_legitimacy": 0.0,
+      "final_polarization": 1.0,
+      "final_capture": 1.0,
+      "collapsed": true
+    },
+    "combined_defense": {
+      "final_legitimacy": 0.7955,
+      "final_polarization": 0.2172,
+      "final_capture": 0.2553,
+      "collapsed": false
+    }
+  },
+  "damping_levels": [
+    0.04,
+    0.06,
+    0.085,
+    0.11,
+    0.14
+  ],
+  "survival_by_damping": {
+    "baseline": [
+      0.0062,
+      0.0248,
+      0.0702,
+      0.1322,
+      0.2376
+    ],
+    "transparency_audit": [
+      0.0103,
+      0.0413,
+      0.1074,
+      0.2107,
+      0.3698
+    ],
+    "capture_cap": [
+      0.0124,
+      0.0496,
+      0.1322,
+      0.2769,
+      0.4545
+    ],
+    "rapid_factcheck": [
+      0.0909,
+      0.1488,
+      0.2376,
+      0.343,
+      0.4938
+    ],
+    "combined_defense": [
+      0.2893,
+      0.4793,
+      0.6983,
+      0.8533,
+      0.9711
+    ]
+  },
+  "baseline_tipping_sample": [
+    {
+      "capture_rate": 0.04,
+      "critical_info_shock": 0.060000000000000005
+    },
+    {
+      "capture_rate": 0.05,
+      "critical_info_shock": 0.04
+    },
+    {
+      "capture_rate": 0.060000000000000005,
+      "critical_info_shock": 0.03
+    },
+    {
+      "capture_rate": 0.11,
+      "critical_info_shock": 0.01
+    },
+    {
+      "capture_rate": 0.12,
+      "critical_info_shock": 0.01
+    },
+    {
+      "capture_rate": 0.13,
+      "critical_info_shock": 0.01
+    },
+    {
+      "capture_rate": 0.19,
+      "critical_info_shock": 0.01
+    },
+    {
+      "capture_rate": 0.2,
+      "critical_info_shock": 0.01
+    },
+    {
+      "capture_rate": 0.21000000000000002,
+      "critical_info_shock": 0.01
+    }
+  ]
+}
