@@ -1,5 +1,6 @@
 # Grey-Zone Statecraft as a Multi-Scale Hierarchical World Simulation
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25415501.svg)](https://doi.org/10.5281/zenodo.25415501)
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 [![License: CC BY 4.0](https://img.shields.io/badge/Paper%20License-CC--BY--4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0007--6327--2520-green.svg)](https://orcid.org/0009-0007-6327-2520)
@@ -70,6 +71,22 @@ For **arXiv submission**, bundle `paper/paper.tex`, `paper/references.bib`, the 
 
 ```bash
 lean Formalization/GreyZoneInvariants.lean
+```
+
+## How to Cite
+
+> Oh, H.-G. (2026). *Grey-Zone Statecraft as a Multi-Scale Hierarchical World Simulation: Coupled Elections, Corporate Capture, and Information Warfare* (Version v0.1.0). Zenodo. https://doi.org/10.5281/zenodo.25415501
+
+```bibtex
+@software{oh2026greyzonesimulation,
+  author       = {Oh, Hyeon-Geun},
+  title        = {Grey-Zone Statecraft as a Multi-Scale Hierarchical World Simulation: Coupled Elections, Corporate Capture, and Information Warfare},
+  year         = {2026},
+  version      = {v0.1.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25415501},
+  url          = {https://doi.org/10.5281/zenodo.25415501}
+}
 ```
 
 ## Dual License
