@@ -100,9 +100,11 @@ theorem clampBps_le (x : Int) : clampBps x ≤ BPS_MAX := by
 
 theorem clampBps_mono {x y : Int} (h : x ≤ y) : clampBps x ≤ clampBps y := by
   unfold clampBps
-  split <;> split <;> try omega
-  split <;> try omega
-  split <;> omega
+  split
+  · omega
+  · split
+    · split <;> (try split) <;> omega
+    · split <;> (try split) <;> omega
 
 theorem clampNat_mono {hi x y : Nat} (h : x ≤ y) : clampNat hi x ≤ clampNat hi y := by
   unfold clampNat

@@ -67,7 +67,7 @@ For **arXiv submission**, bundle `paper/paper.tex`, `paper/references.bib`, the 
 
 ## Lean 4 Verification Status
 
-`Formalization/GreyZoneInvariants.lean` uses only pure Lean 4 core (zero `Mathlib` dependency, zero `sorry`, zero `axiom`). Because `lean`/`elan` was not pre-installed in the authoring sandbox environment, please run locally to verify with your installed Lean 4 toolchain:
+`Formalization/GreyZoneInvariants.lean` uses only pure Lean 4 core (`leanprover/lean4:v4.37.1`, zero `Mathlib` dependency, zero `sorry`, zero custom `axiom`) and compiles cleanly with exit code `0`. A branch-splitting tactic issue in `clampBps_mono` was updated for Lean 4.37.1 compatibility without altering any theorem statement.
 
 ```bash
 lean Formalization/GreyZoneInvariants.lean
