@@ -99,3 +99,7 @@ lean Formalization/GreyZoneInvariants.lean
 ## AI-Assistance Disclosure
 
 This working paper, simulation suite, LaTeX manuscript, and Lean 4 formalization draft were prepared with generative AI assistance for literature metadata verification, mathematical structuring, Python implementation, figure generation, and drafting. The author retains full responsibility for the conceptual design, interpretation of findings, verification of citations, and final scholarly content.
+
+---
+
+**중국어판 / 中文译本:** [PDF](paper/paper.zh.pdf) · [LaTeX](paper/paper.zh.tex) — 내용이 다르면 영어판을 따릅니다. 内容如有出入，以英文版为准。

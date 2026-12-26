@@ -1,0 +1,183 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\xeCJKsetup{AutoFakeSlant=true}
+\usepackage{graphicx,booktabs,array,tabularx,xcolor,enumitem}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{xurl}
+\linespread{1.2}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{2em}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{图}
+\renewcommand{\refname}{参考文献}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\usepackage{float,multirow}
+\xeCJKsetup{CJKspace=false}
+\newtheorem{definition}{定义}
+
+\title{作为多尺度分层世界模拟的灰色地带国家谋略：\\相互耦合的选举、企业俘获与信息战}
+\author{吴贤根（Hyeon-Geun Oh）\\ 清州大学地籍学科，韩国清州\\ \small ORCID: \href{https://orcid.org/0009-0007-6327-2520}{0009-0007-6327-2520}}
+\date{工作论文 v0.1.0——2026年12月19日\\[2pt] \small 中文译本；内容如有出入，以英文版为准}
+\begin{document}
+\maketitle
+\begin{abstract}
+当代灰色地带国家谋略在公开武装冲突门槛之下运作，同时利用选举脆弱性、企业对监管的俘获以及经数字放大的虚假信息级联。本文提出一个多尺度分层世界模拟框架，把区域行政单元、选举合法性、企业俘获强度与信息战冲击动态耦合起来，扩展作者的原型模拟架构（\texttt{grey-zone-earth-2027}）。第一，本文以纯Lean~4核心语言，在零\texttt{Mathlib}依赖且零\texttt{sorry}或\texttt{axiom}声明的条件下，将基于离散时步（tick）的核心状态转移不变量形式化，包括标准化状态界限、预算与权力份额的严格守恒、耦合冲击下的单调脆弱性、吸收性临界点的稳定性，以及困境裁决中的确定性平局处理。第二，本文实现一套确定性的12区域Python基于主体的模拟，并在二维冲击扫描（$s \times c \in [0.01, 0.22]^2$）与五种制度阻尼水平（$\delta \in \{0.04, 0.06, 0.085, 0.11, 0.14\}$）下评估反事实政策干预。在基线阻尼下（$\delta = 0.085$，$T = 60$个时步），只有7.02\%的冲击参数空间保持在政体崩溃阈值之上（$L_T \ge 0.35$）。在严重的耦合灰色地带情景中（$s = 0.135$，$c = 0.120$，$\delta = 0.085$），每一项单独的政策干预，无论是来源审计、竞选/俘获上限还是快速事实核查阻尼，都未能防止崩溃（$L_T = 0.00$）；而三者并用则产生超加性的稳定作用，使留存的合法性提高到$L_T = 0.7955$，并把整个参数空间的存续比例扩大到69.83\%。
+\end{abstract}
+
+\noindent\textbf{关键词：}基于主体的建模；灰色地带国家谋略；企业俘获；信息战；选举合法性；临界点；形式化验证；Lean~4
+
+\section{引言}
+要评估民主与行政制度在持续非动能压力下的韧性，需要能够捕捉跨尺度反馈的分析框架。经典的基于主体模型表明，局部互动规则如何产生宏观层面突然的相变与临界点 \citep{schelling1971dynamic,epstein1996growing,axelrod1997dissemination}。在政治经济学中，集中的经济行为体系统性地克服集体行动障碍 \citep{olson1965logic}，俘获监管机器 \citep{stigler1971theory}，扭曲分配结果并侵蚀包容性的制度均衡 \citep{acemoglu2006economic,acemoglu2012why}。同时，对现代信息生态的实证研究显示，虚假或操纵性叙事比准确报道传播得更快、更深 \citep{vosoughi2018spread}，强化不对称的宣传反馈回路 \citep{benkler2018network}，并对各民主国家的信任与情感极化施加可测量的压力 \citep{lorenzspreen2023systematic}。
+
+尽管各领域文献均已成熟，把选举合法性、企业俘获与信息战冲击相耦合的计算世界模拟，却很少将基于主体的经验建模（ABM）同可由机器检验的内部一致性保证结合起来。响应计算社会模拟提高透明度与严谨性的呼吁 \citep{squazzoni2014social,squazzoni2020computational}，本工作论文作出三项贡献：
+\begin{enumerate}
+  \item \textbf{多尺度架构：}本文将作者私有原型模拟引擎（\texttt{grey-zone-earth-2027}）的概念抽象形式化，在相互耦合的区域行政之间，把离散时步的编排（\texttt{tick\_\allowbreak{}orchestrator}）与确定性的困境裁决（\texttt{dilemma\_\allowbreak{}resolver}）分开。
+  \item \textbf{以Lean~4核心语言进行形式化验证：}借鉴状态转移规约原理 \citep{lamport1994temporal}与Lean~4定理证明器 \citep{demoura2021lean4}，本文以纯Lean~4核心语言表达状态空间有界性、资源守恒、单调性、吸收性临界脆弱与确定性平局处理（\texttt{Formalization/\allowbreak{}Grey\allowbreak{}Zone\allowbreak{}Invariants.\allowbreak{}lean}）。
+  \item \textbf{反事实ABM政策扫描：}本文以确定性的Python ABM（\texttt{simulations/\allowbreak{}verify\_\allowbreak{}model.\allowbreak{}py}）量化临界边界，并说明为何在严重的耦合灰色地带压力下，单独的政策防御会失败，而分层的防御组合能恢复制度稳定。
+\end{enumerate}
+
+\section{背景与相关文献}
+本框架连接四个互补的研究传统。
+
+\paragraph{基于主体的社会模拟。}
+\citet{schelling1971dynamic}证明，温和的微观阈值可以触发鲜明的宏观隔离与临界动态。\citet{epstein1996growing}以相互耦合的人工社会推广了生成式社会科学，\citet{axelrod1997dissemination}则展示了局部趋同如何与全局文化极化并存。\citet{squazzoni2014social}综合了计算社会学中连接微观、中观与宏观尺度的方法论桥梁，\citet{squazzoni2020computational}则强调，当模拟为重大政策争论提供依据时，须具备透明性、可重复性与明确的模型目的。
+
+\paragraph{政治经济学与企业俘获。}
+\citet{olson1965logic}解释了小而集中的利益集团为何在集体游说中往往胜过分散的多数。\citet{stigler1971theory}把经济监管形式化为一个市场，在位企业在其中寻求有利规则，以获取租金并限制进入。\citet{acemoglu2006economic}与\citet{acemoglu2012why}表明，事实上的经济权力与法律上的政治制度之间的反馈，如何把包容且能自我纠正的体制同榨取性而脆弱的体制区分开来。
+
+\paragraph{信息战与数字媒体。}
+\citet{vosoughi2018spread}分析数百万条级联，发现虚假消息的扩散显著地比真实新闻更远、更快、更广，主要由人类追求新奇的行为所驱动。\citet{benkler2018network}记录了网络宣传生态中的结构性不对称，它使党派受众与纠错性新闻隔绝。\citet{lorenzspreen2023systematic}在一项全球系统综述中，把数字媒体动态与极化、民粹主义及制度信任的侵蚀联系起来，凸显了系统性治理干预的必要。
+
+\paragraph{状态转移系统的形式化验证。}
+\citet{lamport1994temporal}提出行为时序逻辑（TLA），用以规约离散状态转移系统的安全性与活性不变量。\citet{demoura2021lean4}开发了Lean~4，这是一种可扩展的交互式定理证明器与纯函数式语言，适于可执行验证，且不需要庞大的外部运行时。
+
+\section{多尺度分层模型与Lean~4形式化}
+作者的原型\texttt{grey-zone-earth-2027}采用模块化设计，把离散世界推进（\texttt{tick\_\allowbreak{}orchestrator}）、区域行政与选举模块（\texttt{province\_\allowbreak{}engine}、\texttt{admin\_\allowbreak{}election\_\allowbreak{}engine}）、企业行为体动态（\texttt{corporate\_\allowbreak{}engine}）与困境裁决（\texttt{dilemma\_\allowbreak{}resolver}）分开。本文在此基础上，于\texttt{Formalization/\allowbreak{}Grey\allowbreak{}Zone\allowbreak{}Invariants.\allowbreak{}lean}中以精确的基点整数算术（$[0, 10000]$代表$[0, 1]$）对每个政体时步建模。
+
+\begin{definition}[世界状态与时步参数]
+世界状态$s = (t, L, C, P, B, K)$记录离散时步$t \in \mathbb{N}$、选举合法性$L$、企业俘获$C$、情感极化$P$、公共财政池$B$与企业控制池$K$。良构谓词$\mathsf{InBounds}(s)$断言$L, C, P \le 10000$。每个时步接收参数$p = (s_{\mathrm{info}}, \delta, f_{\mathrm{cap}}) \in \mathbb{N}^3$，分别表示信息战冲击强度、制度阻尼与每时步请求的俘获转移量。
+\end{definition}
+
+对一次转移$\mathsf{step}(p, s)$，转移算子从财政池$B$中抽取$\Delta = \min(f_{\mathrm{cap}}, B)$转入企业池$K$，并计算耦合压力$\pi = s_{\mathrm{info}} + C - \delta$。状态更新被钳制在$[0, 10000]$之内：
+\begin{align}
+  L' &= \mathsf{clamp}_{[0, 10000]}(L - \pi), \\
+  P' &= \mathsf{clamp}_{[0, 10000]}(P + \pi), \\
+  C' &= \mathsf{clamp}_{[0, 10000]}(C + f_{\mathrm{cap}}).
+\end{align}
+
+本文的纯Lean~4核心模块（零\texttt{Mathlib}导入、零\texttt{sorry}、零\texttt{axiom}）将下列核心不变量形式化：
+\begin{itemize}
+  \item \textbf{界限保持（\texttt{step\_\allowbreak{}preserves\_\allowbreak{}in\allowbreak{}Bounds}、\texttt{run\allowbreak{}Ticks\_\allowbreak{}preserves\_\allowbreak{}in\allowbreak{}Bounds}）：}对$n$归纳，若$\mathsf{InBounds}(s_0)$成立，则$\mathsf{InBounds}(\mathsf{runTicks}(p, n, s_0))$成立。
+  \item \textbf{资金池守恒（\texttt{step\_\allowbreak{}conserves\_\allowbreak{}total\allowbreak{}Pool}、\texttt{run\allowbreak{}Ticks\_\allowbreak{}conserves\_\allowbreak{}total\allowbreak{}Pool}）：}总预算/权力份额$B + K$在任意时步期内严格不变。
+  \item \textbf{单调性（\texttt{step\_\allowbreak{}monotone\_\allowbreak{}in\_\allowbreak{}info\allowbreak{}Shock}、\texttt{step\_\allowbreak{}monotone\_\allowbreak{}in\_\allowbreak{}damping}）：}信息战冲击越大，合法性弱降低而极化弱上升；制度阻尼越强，合法性弱保持而极化弱降低。
+  \item \textbf{吸收性脆弱（\texttt{fragility\_\allowbreak{}absorbing}）：}定义$\mathsf{isFragile}(\theta_L, s) \iff L \le \theta_L$；政体一旦进入脆弱状态，且耦合压力满足$\delta \le s_{\mathrm{info}} + C$，则在下一时步仍为脆弱。
+  \item \textbf{确定性复合与平局处理（\texttt{run\allowbreak{}Ticks\_\allowbreak{}compose}、\texttt{choose\allowbreak{}Best\_\allowbreak{}idempotent}、\texttt{choose\allowbreak{}Best\_\allowbreak{}tie\_\allowbreak{}breaks\_\allowbreak{}low\_\allowbreak{}id}）：}多时步执行满足$\mathsf{runTicks}(p, m+n, s) = \mathsf{runTicks}(p, n, \mathsf{runTicks}(p, m, s))$；得分相同时，困境裁决器确定性地选择标识符最小的选项。
+\end{itemize}
+
+\noindent\textit{验证说明：}\texttt{Formalization/\allowbreak{}Grey\allowbreak{}Zone\allowbreak{}Invariants.\allowbreak{}lean}已于2026年12月26日用Lean~4.37.1编译，退出码为0。证明涵盖上列离散不变量，不涵盖模拟结果。
+
+\section{基于主体的模拟与反事实实验}
+为研究多区域耦合动态、非线性反馈与溢出，本文实现一个确定性的12区域ABM（\texttt{simulations/\allowbreak{}verify\_\allowbreak{}model.\allowbreak{}py}），各区域排列于环形格点上，具有最近邻溢出（$\lambda = 0.12$），运行$T = 60$个时步（固定种子\texttt{20261219}）。与Lean~4证明所用的简化线性整数核心不同，Python ABM包含非线性交互项（$0.14 P_{r,t} C_{r,t}$），并在区域合法性跌破$0.50$时加入加速侵蚀项。
+
+本文比较五种政策体制：
+\begin{enumerate}
+  \item \textbf{基线：}无干预。
+  \item \textbf{透明度/来源审计：}把有效信息战冲击强度降低35\%（$\text{mult} = 0.65$）。
+  \item \textbf{竞选/俘获上限：}把俘获抽取率降低45\%（$\text{mult} = 0.55$），并设上限$C_{r,t} \le 0.45$。
+  \item \textbf{快速事实核查阻尼：}增加制度阻尼$\Delta\delta = +0.055$。
+  \item \textbf{组合防御方案：}同时启动三项干预。
+\end{enumerate}
+
+\subsection{临界点相图与反事实结果}
+本文在$22 \times 22$网格上扫描$(s, c) \in [0.01, 0.22]^2$（每项政策、每个阻尼水平$484$次运行），把政体崩溃定义为最终平均合法性$L_T < 0.35$。图~\ref{fig:phase}展示在$\delta = 0.085$时，由基线转为组合防御方案后，崩溃边界大幅外移。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../simulations/figures/fig1_tipping_phase_diagram.png}
+  \caption{政体崩溃相图，显示最终平均合法性$L_T$随信息战冲击强度$s$与企业俘获率$c$的变化（$\delta = 0.085$，$T = 60$个时步）。虚线等值线标示崩溃阈值$L_T = 0.35$。资料来源：作者模拟。}
+  \label{fig:phase}
+\end{figure}
+
+表~\ref{tab:scenario}汇总严重的耦合灰色地带情景（$s = 0.135$，$c = 0.120$，$\delta = 0.085$）的结果，其随时间的变化见图~\ref{fig:traj}。关键在于，每一项单独政策都未能防止合法性完全崩溃（$L_T = 0.00$），即便俘获本身被限制在$0.45$。只有组合防御方案扭转了侵蚀回路，保持高合法性（$L_T = 0.7955$）与低极化（$P_T = 0.2172$）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{严重耦合冲击下的反事实结果（$s = 0.135$，$c = 0.120$，$\delta = 0.085$，$T = 60$个时步）。资料来源：作者模拟。}
+  \label{tab:scenario}
+  \begin{tabular}{lcccc}
+    \toprule
+    政策体制 & $L_T$ & $P_T$ & $C_T$ & 是否崩溃 \\
+    \midrule
+    基线 & 0.0000 & 1.0000 & 1.0000 & 是 \\
+    透明度/来源审计 & 0.0000 & 1.0000 & 1.0000 & 是 \\
+    竞选/俘获上限 & 0.0000 & 1.0000 & 0.4500 & 是 \\
+    快速事实核查阻尼 & 0.0000 & 1.0000 & 1.0000 & 是 \\
+    组合防御方案 & 0.7955 & 0.2172 & 0.2553 & 否 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../simulations/figures/fig2_counterfactual_trajectories.png}
+  \caption{五种反事实政策体制下，选举合法性$L_t$、极化$P_t$与企业俘获$C_t$的区域均值轨迹（$s = 0.135$，$c = 0.120$，$\delta = 0.085$）。资料来源：作者模拟。}
+  \label{fig:traj}
+\end{figure}
+
+\subsection{不同制度阻尼水平下的稳健性}
+表~\ref{tab:robust}与图~\ref{fig:robust}报告在五个基础阻尼水平$\delta \in \{0.04, 0.06, 0.085, 0.11, 0.14\}$下，$22 \times 22$参数空间中保持$L_T \ge 0.35$的比例。在$\delta = 0.085$时，存续比例由7.02\%（基线）升至10.74\%（透明度审计）、13.22\%（俘获上限）、23.76\%（快速事实核查）与69.83\%（组合防御），后者接近基线的十倍，并远超各项单独增益之和。在$\delta = 0.14$时，组合防御在97.11\%的受试冲击空间中保持稳定。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同制度阻尼水平$\delta$下的政体存续比例（$L_T \ge 0.35$）。资料来源：作者模拟。}
+  \label{tab:robust}
+  \begin{tabular}{lccccc}
+    \toprule
+    政策体制 & $\delta=0.04$ & $\delta=0.06$ & $\delta=0.085$ & $\delta=0.11$ & $\delta=0.14$ \\
+    \midrule
+    基线 & 0.62\% & 2.48\% & 7.02\% & 13.22\% & 23.76\% \\
+    透明度审计 & 1.03\% & 4.13\% & 10.74\% & 21.07\% & 36.98\% \\
+    竞选/俘获上限 & 1.24\% & 4.96\% & 13.22\% & 27.69\% & 45.45\% \\
+    快速事实核查 & 9.09\% & 14.88\% & 23.76\% & 34.30\% & 49.38\% \\
+    组合防御 & 28.93\% & 47.93\% & 69.83\% & 85.33\% & 97.11\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{../simulations/figures/fig3_intervention_robustness.png}
+  \caption{各反事实政策在不同基础制度阻尼水平$\delta$下的政体存续比例（$L_T \ge 0.35$，\%）。资料来源：作者模拟。}
+  \label{fig:robust}
+\end{figure}
+
+\section{讨论与局限}
+组合防御方案的超加性协同，反映了灰色地带国家谋略的耦合性质：只抑制虚假信息，企业俘获仍可侵蚀合法性；只限制俘获，信息战冲击仍能把极化推过临界点。因此，政策组合必须同时处理信息来源、财政俘获与制度反应速度。
+
+本工作论文的主要局限包括：（i）参数为程式化且未经校准，旨在理论探索，而非对特定国家作经验预测 \citep{squazzoni2020computational}；（ii）采用对称的环形格点空间耦合，而非异质的经验贸易或媒体网络；（iii）形式检验只涵盖离散不变量，因此模拟结果以Python代码及其测试为依据。
+
+\section{结论}
+在基线阻尼下，受试冲击空间中只有7.02\%保持在崩溃阈值之上。在严重情景下，没有任何单一干预能防止崩溃，而三者并用使合法性保持在0.7955，并把存续比例扩大到69.83\%。因此，该模型产生了单独失败的措施合而奏效的情形。由于参数未经校准，这是关于交互作用的假说，而不是关于任何国家的证据。要加以检验，需要关于选举、企业影响与虚假信息接触的区域面板数据。
+
+\section*{人工智能辅助声明}
+本工作论文、模拟套件、LaTeX文稿与Lean~4形式化草稿，系借助生成式人工智能准备，用于文献元数据核实、数学结构安排、Python实现、图的生成与起草。作者对概念设计、研究发现的解释、引文核实与最终学术内容负完全责任。
+
+\medskip\noindent 在2026年12月26日的修订中，使用Claude（Anthropic）对照Crossref核查文献记录，编译Lean文件（Lean 4.37.1，退出码0），起草新增的资料来源说明与结论，并准备本中文译本。
+
+\section*{许可}
+代码、模拟与Lean~4形式化文件以MIT许可发布。论文文字、文档与图以知识共享署名4.0国际许可（CC-BY-4.0）发布。
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
