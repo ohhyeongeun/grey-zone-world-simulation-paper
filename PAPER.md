@@ -1,7 +1,7 @@
 # Grey-Zone Statecraft as a Multi-Scale Hierarchical World Simulation: Coupled Elections, Corporate Capture, and Information Warfare
 
 - **Author:** Hyeon-Geun Oh (`오현근`)
-- **Affiliation:** Department of Cadastral Science, Cheongju University, Cheongju, Republic of Korea
+- **Affiliation:** Department of Land Management, College of Humanities and Social Sciences, Cheongju University, Cheongju, Republic of Korea
 - **ORCID:** https://orcid.org/0009-0007-6327-2520
 - **Version:** `0.1.0` (Working Paper, `2026-12-19`)
 - **Licenses:** MIT (code, simulations, Lean 4 formalization) | CC-BY-4.0 (paper text, documentation, figures)
