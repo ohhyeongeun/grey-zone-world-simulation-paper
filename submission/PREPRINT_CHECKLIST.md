@@ -13,7 +13,7 @@ Target platforms: **arXiv** / **SocArXiv** / **Zenodo**
 - [x] Deterministic Python ABM & counterfactual experiments executed (`simulations/verify_model.py`)
 - [x] Pytest verification suite passing (`pytest -v`: 5/5 passed)
 - [x] LaTeX manuscript compiled cleanly (`pdflatex` + `bibtex` + `pdflatex` ×2, 0 errors, 0 undefined citations)
-- [ ] Run `lean Formalization/GreyZoneInvariants.lean` locally with installed Lean 4 toolchain (not pre-installed in authoring sandbox)
+- [x] `lean Formalization/GreyZoneInvariants.lean`: compiled with Lean 4.37.1 on 26 December 2026 (exit code 0, no `sorry`, no added axiom)
 - [ ] Final author review of manuscript prose, figures, and parameter sensitivity assumptions
 - [ ] Tag `v0.1.0` GitHub release and mint Zenodo DOI *(intentionally deferred per author instruction)*
 - [ ] Upload arXiv/SocArXiv bundle (`paper.tex`, `paper.bbl`, `references.bib`, and flattened `fig*.png`)

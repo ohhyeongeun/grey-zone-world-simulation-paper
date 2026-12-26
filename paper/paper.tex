@@ -32,6 +32,7 @@ Coupled Elections, Corporate Capture, and Information Warfare}
 
 \date{Working Paper v0.1.0 --- December 19, 2026}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \maketitle
@@ -47,9 +48,9 @@ Evaluating the resilience of democratic and administrative institutions under su
 
 Despite mature literatures in each domain, computational world simulations that couple electoral legitimacy, corporate capture, and information-warfare shocks rarely pair empirical agent-based modeling (ABM) with machine-checkable guarantees of internal consistency. Following calls for heightened transparency and rigor in computational social simulation \citep{squazzoni2014social,squazzoni2020computational}, this working paper makes three contributions:
 \begin{enumerate}
-  \item \textbf{Multi-Scale Architecture:} We formalize a conceptual abstraction of the author's private prototype simulation engine (\texttt{grey-zone-earth-2027}), separating discrete tick orchestration (\texttt{tick\_orchestrator}) from deterministic dilemma resolution (\texttt{dilemma\_resolver}) across coupled regional administrations.
-  \item \textbf{Formal Verification in Core Lean~4:} Drawing on state-transition specification principles \citep{lamport1994temporal} and the Lean~4 theorem prover \citep{demoura2021lean4}, we express state-space boundedness, resource conservation, monotonicity, absorbing tipping-point fragility, and deterministic tie-breaking in pure core Lean~4 (\texttt{Formalization/GreyZoneInvariants.lean}).
-  \item \textbf{Counterfactual ABM Policy Sweep:} Using a deterministic Python ABM (\texttt{simulations/verify\_model.py}), we quantify tipping-point boundaries and demonstrate why isolated policy defenses fail under severe coupled grey-zone pressure while a layered defense package restores institutional stability.
+  \item \textbf{Multi-Scale Architecture:} We formalize a conceptual abstraction of the author's private prototype simulation engine (\texttt{grey-zone-earth-2027}), separating discrete tick orchestration (\texttt{tick\_\allowbreak{}orchestrator}) from deterministic dilemma resolution (\texttt{dilemma\_\allowbreak{}resolver}) across coupled regional administrations.
+  \item \textbf{Formal Verification in Core Lean~4:} Drawing on state-transition specification principles \citep{lamport1994temporal} and the Lean~4 theorem prover \citep{demoura2021lean4}, we express state-space boundedness, resource conservation, monotonicity, absorbing tipping-point fragility, and deterministic tie-breaking in pure core Lean~4 (\texttt{Formalization/\allowbreak{}Grey\allowbreak{}Zone\allowbreak{}Invariants.\allowbreak{}lean}).
+  \item \textbf{Counterfactual ABM Policy Sweep:} Using a deterministic Python ABM (\texttt{simulations/\allowbreak{}verify\_\allowbreak{}model.\allowbreak{}py}), we quantify tipping-point boundaries and demonstrate why isolated policy defenses fail under severe coupled grey-zone pressure while a layered defense package restores institutional stability.
 \end{enumerate}
 
 \section{Background and Related Literature}
@@ -68,7 +69,7 @@ Analyzing millions of cascades, \citet{vosoughi2018spread} found that falsehoods
 \citet{lamport1994temporal} introduced the Temporal Logic of Actions (TLA) to specify safety and liveness invariants for discrete state-transition systems. \citet{demoura2021lean4} developed Lean~4 as an extensible interactive theorem prover and pure functional language suited for executable verification without heavy external runtime requirements.
 
 \section{Multi-Scale Hierarchical Model and Lean~4 Formalization}
-Extending the modular design of the author's prototype \texttt{grey-zone-earth-2027}—which separates discrete world advancement (\texttt{tick\_orchestrator}), regional administration and election modules (\texttt{province\_engine}, \texttt{admin\_election\_engine}), corporate actor dynamics (\texttt{corporate\_engine}), and dilemma resolution (\texttt{dilemma\_resolver})—we model each polity tick using exact basis-point integer arithmetic ($[0, 10000]$ representing $[0, 1]$) in \texttt{Formalization/GreyZoneInvariants.lean}.
+Extending the modular design of the author's prototype \texttt{grey-zone-earth-2027}—which separates discrete world advancement (\texttt{tick\_\allowbreak{}orchestrator}), regional administration and election modules (\texttt{province\_\allowbreak{}engine}, \texttt{admin\_\allowbreak{}election\_\allowbreak{}engine}), corporate actor dynamics (\texttt{corporate\_\allowbreak{}engine}), and dilemma resolution (\texttt{dilemma\_\allowbreak{}resolver})—we model each polity tick using exact basis-point integer arithmetic ($[0, 10000]$ representing $[0, 1]$) in \texttt{Formalization/\allowbreak{}Grey\allowbreak{}Zone\allowbreak{}Invariants.\allowbreak{}lean}.
 
 \begin{definition}[World State and Tick Parameters]
 A world state $s = (t, L, C, P, B, K)$ tracks discrete tick $t \in \mathbb{N}$, electoral legitimacy $L$, corporate capture $C$, affective polarization $P$, public treasury pool $B$, and corporate-controlled pool $K$. The well-formedness predicate $\mathsf{InBounds}(s)$ asserts $L, C, P \le 10000$. Each tick receives parameters $p = (s_{\mathrm{info}}, \delta, f_{\mathrm{cap}}) \in \mathbb{N}^3$ denoting information-warfare shock intensity, institutional damping, and requested capture transfer per tick.
@@ -83,17 +84,17 @@ For one transition $\mathsf{step}(p, s)$, the transfer operator extracts $\Delta
 
 Our pure core Lean~4 module (zero \texttt{Mathlib} imports, zero \texttt{sorry}, zero \texttt{axiom}) formalizes the following core invariants:
 \begin{itemize}
-  \item \textbf{Bounds Preservation (\texttt{step\_preserves\_inBounds}, \texttt{runTicks\_preserves\_inBounds}):} By induction on $n$, if $\mathsf{InBounds}(s_0)$ then $\mathsf{InBounds}(\mathsf{runTicks}(p, n, s_0))$.
-  \item \textbf{Pool Conservation (\texttt{step\_conserves\_totalPool}, \texttt{runTicks\_conserves\_totalPool}):} Total budget/power-share $B + K$ is strictly invariant across arbitrary tick horizons.
-  \item \textbf{Monotonicity (\texttt{step\_monotone\_in\_infoShock}, \texttt{step\_monotone\_in\_damping}):} Higher information-warfare shocks weakly decrease legitimacy and raise polarization; stronger institutional damping weakly preserves legitimacy and lowers polarization.
-  \item \textbf{Absorbing Fragility (\texttt{fragility\_absorbing}):} Defining $\mathsf{isFragile}(\theta_L, s) \iff L \le \theta_L$, once a polity enters the fragile regime and coupled pressure satisfies $\delta \le s_{\mathrm{info}} + C$, the polity remains fragile on the subsequent tick.
-  \item \textbf{Deterministic Composition and Tie-Breaking (\texttt{runTicks\_compose}, \texttt{chooseBest\_idempotent}, \texttt{chooseBest\_tie\_breaks\_low\_id}):} Multi-tick execution obeys $\mathsf{runTicks}(p, m+n, s) = \mathsf{runTicks}(p, n, \mathsf{runTicks}(p, m, s))$, and the dilemma resolver breaks equal-score ties deterministically toward the lowest option identifier.
+  \item \textbf{Bounds Preservation (\texttt{step\_\allowbreak{}preserves\_\allowbreak{}in\allowbreak{}Bounds}, \texttt{run\allowbreak{}Ticks\_\allowbreak{}preserves\_\allowbreak{}in\allowbreak{}Bounds}):} By induction on $n$, if $\mathsf{InBounds}(s_0)$ then $\mathsf{InBounds}(\mathsf{runTicks}(p, n, s_0))$.
+  \item \textbf{Pool Conservation (\texttt{step\_\allowbreak{}conserves\_\allowbreak{}total\allowbreak{}Pool}, \texttt{run\allowbreak{}Ticks\_\allowbreak{}conserves\_\allowbreak{}total\allowbreak{}Pool}):} Total budget/power-share $B + K$ is strictly invariant across arbitrary tick horizons.
+  \item \textbf{Monotonicity (\texttt{step\_\allowbreak{}monotone\_\allowbreak{}in\_\allowbreak{}info\allowbreak{}Shock}, \texttt{step\_\allowbreak{}monotone\_\allowbreak{}in\_\allowbreak{}damping}):} Higher information-warfare shocks weakly decrease legitimacy and raise polarization; stronger institutional damping weakly preserves legitimacy and lowers polarization.
+  \item \textbf{Absorbing Fragility (\texttt{fragility\_\allowbreak{}absorbing}):} Defining $\mathsf{isFragile}(\theta_L, s) \iff L \le \theta_L$, once a polity enters the fragile regime and coupled pressure satisfies $\delta \le s_{\mathrm{info}} + C$, the polity remains fragile on the subsequent tick.
+  \item \textbf{Deterministic Composition and Tie-Breaking (\texttt{run\allowbreak{}Ticks\_\allowbreak{}compose}, \texttt{choose\allowbreak{}Best\_\allowbreak{}idempotent}, \texttt{choose\allowbreak{}Best\_\allowbreak{}tie\_\allowbreak{}breaks\_\allowbreak{}low\_\allowbreak{}id}):} Multi-tick execution obeys $\mathsf{runTicks}(p, m+n, s) = \mathsf{runTicks}(p, n, \mathsf{runTicks}(p, m, s))$, and the dilemma resolver breaks equal-score ties deterministically toward the lowest option identifier.
 \end{itemize}
 
-\noindent\textit{Verification Note:} The Lean~4 compiler (\texttt{lean}/\texttt{elan}) was not installed in the sandbox environment used to draft this working paper; consequently, \texttt{Formalization/GreyZoneInvariants.lean} is provided as uncompiled pure core Lean~4 source pending local toolchain verification (see \texttt{submission/PREPRINT\_CHECKLIST.md}).
+\noindent\textit{Verification Note:} \texttt{Formalization/\allowbreak{}Grey\allowbreak{}Zone\allowbreak{}Invariants.\allowbreak{}lean} was compiled with Lean~4.37.1 on 26 December 2026 and finished with exit code 0. The proofs cover the discrete invariants listed above and not the simulation results.
 
 \section{Agent-Based Simulation and Counterfactual Experiments}
-To study coupled multi-region dynamics, nonlinear feedback, and spillover, we implement a deterministic 12-region ABM (\texttt{simulations/verify\_model.py}) arranged on a ring lattice with nearest-neighbor spillover ($\lambda = 0.12$) over $T = 60$ ticks (fixed seed \texttt{20261219}). Unlike the simplified linear integer core used for Lean~4 proofs, the Python ABM incorporates a nonlinear interaction term ($0.14 P_{r,t} C_{r,t}$) and an accelerated erosion term when regional legitimacy dips below $0.50$.
+To study coupled multi-region dynamics, nonlinear feedback, and spillover, we implement a deterministic 12-region ABM (\texttt{simulations/\allowbreak{}verify\_\allowbreak{}model.\allowbreak{}py}) arranged on a ring lattice with nearest-neighbor spillover ($\lambda = 0.12$) over $T = 60$ ticks (fixed seed \texttt{20261219}). Unlike the simplified linear integer core used for Lean~4 proofs, the Python ABM incorporates a nonlinear interaction term ($0.14 P_{r,t} C_{r,t}$) and an accelerated erosion term when regional legitimacy dips below $0.50$.
 
 We compare five policy regimes:
 \begin{enumerate}
@@ -110,7 +111,7 @@ Sweeping $(s, c) \in [0.01, 0.22]^2$ across a $22 \times 22$ grid ($484$ runs pe
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.95\textwidth]{../simulations/figures/fig1_tipping_phase_diagram.png}
-  \caption{Regime-collapse phase diagram showing mean final legitimacy $L_T$ over information-warfare shock intensity $s$ and corporate capture rate $c$ ($\delta = 0.085$, $T = 60$ ticks). Dashed contours mark the collapse threshold $L_T = 0.35$.}
+  \caption{Regime-collapse phase diagram showing mean final legitimacy $L_T$ over information-warfare shock intensity $s$ and corporate capture rate $c$ ($\delta = 0.085$, $T = 60$ ticks). Dashed contours mark the collapse threshold $L_T = 0.35$. Source: author's simulation.}
   \label{fig:phase}
 \end{figure}
 
@@ -118,7 +119,7 @@ Table~\ref{tab:scenario} summarizes outcomes for a severe coupled grey-zone scen
 
 \begin{table}[htbp]
   \centering
-  \caption{Counterfactual outcomes under severe coupled shock ($s = 0.135$, $c = 0.120$, $\delta = 0.085$, $T = 60$ ticks).}
+  \caption{Counterfactual outcomes under severe coupled shock ($s = 0.135$, $c = 0.120$, $\delta = 0.085$, $T = 60$ ticks). Source: author's simulation.}
   \label{tab:scenario}
   \begin{tabular}{lcccc}
     \toprule
@@ -136,7 +137,7 @@ Table~\ref{tab:scenario} summarizes outcomes for a severe coupled grey-zone scen
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.98\textwidth]{../simulations/figures/fig2_counterfactual_trajectories.png}
-  \caption{Regional-mean trajectories of electoral legitimacy $L_t$, polarization $P_t$, and corporate capture $C_t$ under five counterfactual policy regimes ($s = 0.135$, $c = 0.120$, $\delta = 0.085$).}
+  \caption{Regional-mean trajectories of electoral legitimacy $L_t$, polarization $P_t$, and corporate capture $C_t$ under five counterfactual policy regimes ($s = 0.135$, $c = 0.120$, $\delta = 0.085$). Source: author's simulation.}
   \label{fig:traj}
 \end{figure}
 
@@ -145,7 +146,7 @@ Table~\ref{tab:robust} and Figure~\ref{fig:robust} report the fraction of the $2
 
 \begin{table}[htbp]
   \centering
-  \caption{Surviving regime share ($L_T \ge 0.35$) across institutional damping levels $\delta$.}
+  \caption{Surviving regime share ($L_T \ge 0.35$) across institutional damping levels $\delta$. Source: author's simulation.}
   \label{tab:robust}
   \begin{tabular}{lccccc}
     \toprule
@@ -163,17 +164,22 @@ Table~\ref{tab:robust} and Figure~\ref{fig:robust} report the fraction of the $2
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.78\textwidth]{../simulations/figures/fig3_intervention_robustness.png}
-  \caption{Surviving regime share ($L_T \ge 0.35$, \%) across base institutional damping levels $\delta$ for each counterfactual policy.}
+  \caption{Surviving regime share ($L_T \ge 0.35$, \%) across base institutional damping levels $\delta$ for each counterfactual policy. Source: author's simulation.}
   \label{fig:robust}
 \end{figure}
 
 \section{Discussion and Limitations}
 The super-additive synergy of the combined defense package reflects the coupled nature of grey-zone statecraft: dampening disinformation alone leaves corporate capture free to erode legitimacy, while capping capture alone leaves information-warfare shocks capable of driving polarization past the tipping point. Policy portfolios must therefore address information provenance, financial capture, and institutional response speed simultaneously.
 
-Key limitations of this working paper include: (i) stylized, uncalibrated parameters intended for theoretical exploration rather than empirical forecasting of a specific country \citep{squazzoni2020computational}; (ii) symmetric ring-lattice spatial coupling rather than heterogeneous empirical trade or media networks; and (iii) pending machine-checking of the Lean~4 formalization file once a local Lean~4 toolchain is executed.
+Key limitations of this working paper include: (i) stylized, uncalibrated parameters intended for theoretical exploration rather than empirical forecasting of a specific country \citep{squazzoni2020computational}; (ii) symmetric ring-lattice spatial coupling rather than heterogeneous empirical trade or media networks; and (iii) a formal check that covers only the discrete invariants, so the simulation results rest on the Python code and its tests.
+
+\section{Conclusion}
+At baseline damping, only 7.02\% of the tested shock space stayed above the collapse threshold. Under the severe scenario no single intervention prevented collapse, while the three together kept legitimacy at 0.7955 and widened the surviving share to 69.83\%. The model thus produces a case in which measures that fail alone succeed jointly. Because the parameters are not calibrated, this is a hypothesis about interaction and not evidence about any country. Testing it needs regional panel data on elections, corporate influence and disinformation exposure.
 
 \section*{AI-Assistance Disclosure}
 This working paper, simulation suite, LaTeX manuscript, and Lean~4 formalization draft were prepared with generative AI assistance for literature metadata verification, mathematical structuring, Python implementation, figure generation, and drafting. The author retains full responsibility for the conceptual design, interpretation of findings, verification of citations, and final scholarly content.
+
+\medskip\noindent In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes and conclusion.
 
 \section*{License}
 Code, simulations, and Lean~4 formalization files are released under the MIT License. Paper text, documentation, and figures are released under the Creative Commons Attribution 4.0 International License (CC-BY-4.0).

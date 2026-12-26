@@ -34,6 +34,12 @@ We combine (1) a pure core **Lean 4** formalization (`Formalization/GreyZoneInva
 - `simulations/figures/fig2_counterfactual_trajectories.png` — Counterfactual trajectories under severe coupled shock
 - `simulations/figures/fig3_intervention_robustness.png` — Surviving regime share across institutional damping levels
 
+## Conclusion
+
+At baseline damping, only 7.02% of the tested shock space stayed above the collapse threshold. Under the severe scenario no single intervention prevented collapse, while the three together kept legitimacy at 0.7955 and widened the surviving share to 69.83%. The model thus produces a case in which measures that fail alone succeed jointly. Because the parameters are not calibrated, this is a hypothesis about interaction and not evidence about any country. Testing it needs regional panel data on elections, corporate influence and disinformation exposure.
+
 ## AI-Assistance Disclosure
 
 This working paper, simulation suite, LaTeX manuscript, and Lean 4 formalization draft were prepared with generative AI assistance for literature metadata verification, mathematical structuring, Python implementation, figure generation, and drafting. The author retains full responsibility for the conceptual design, interpretation of findings, verification of citations, and final scholarly content.
+
+In the revision of 26 December 2026, Claude (Anthropic) was used to check the bibliographic records against Crossref, to compile the Lean file (Lean 4.37.1, exit code 0), and to draft the added source notes and conclusion.
